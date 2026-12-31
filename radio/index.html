@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Sound Radio — The World Radio for Music Creators</title>
+<meta name="description" content="Global Sound Radio: a worldwide chart of AI-assisted songs by creators from around the world, ranked by plays and likes.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background:#0b0b16; color:#f2f2f7; min-height:100vh; }
+  header { background: linear-gradient(135deg,#141433 0%,#1d1d3d 60%,#2a1030 100%); padding:28px 20px 20px; text-align:center; border-bottom:3px solid #F6C55A; }
+  .onair { display:inline-block; background:#c0272d; color:#fff; font-weight:700; font-size:13px; letter-spacing:2px; padding:5px 14px; border-radius:20px; margin-bottom:12px; }
+  .onair .dot { display:inline-block; width:8px; height:8px; background:#fff; border-radius:50%; margin-right:7px; animation:blink 1.2s infinite; vertical-align:middle; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+  h1 { font-size:42px; letter-spacing:1px; line-height:1.05; }
+  h1 .red { color:#e0333c; }
+  .tagline { color:#c9c9d6; margin-top:8px; font-size:16px; }
+  .wrap { max-width:860px; margin:0 auto; padding:22px 16px 140px; }
+  .nowbar { background:#171730; border:1px solid #2c2c52; border-radius:14px; padding:14px 16px; display:flex; gap:14px; align-items:center; margin-bottom:20px; }
+  .nowbar img { width:64px; height:64px; border-radius:10px; object-fit:cover; }
+  .nowbar .t { font-size:18px; font-weight:700; }
+  .nowbar .a { color:#F6C55A; font-size:14px; margin-top:2px; }
+  .controls { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .cbtn { background:#F6C55A; color:#141433; border:none; width:46px; height:46px; border-radius:50%; font-size:19px; cursor:pointer; }
+  .cbtn.small { width:38px; height:38px; font-size:15px; background:#2c2c52; color:#f2f2f7; }
+  progress { width:100%; height:6px; margin-top:10px; accent-color:#F6C55A; }
+  h2 { font-size:20px; margin:6px 0 12px; color:#F6C55A; letter-spacing:.5px; }
+  .track { display:flex; gap:12px; align-items:center; background:#12122a; border:1px solid #23234a; border-radius:12px; padding:10px 12px; margin-bottom:10px; cursor:pointer; }
+  .track:hover { border-color:#F6C55A; }
+  .track.playing { border-color:#e0333c; background:#1a1030; }
+  .rank { font-size:20px; font-weight:800; color:#F6C55A; width:30px; text-align:center; }
+  .track img { width:52px; height:52px; border-radius:8px; object-fit:cover; }
+  .meta { flex:1; min-width:0; }
+  .meta .tt { font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meta .aa { color:#a9a9c4; font-size:13px; }
+  .meta .dd { color:#7d7d99; font-size:12px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .votes { display:flex; gap:6px; align-items:center; }
+  .vbtn { background:#23234a; color:#f2f2f7; border:1px solid #34345e; border-radius:18px; padding:6px 11px; font-size:13px; cursor:pointer; }
+  .vbtn.on-like { background:#1e5c2e; border-color:#2f9e4f; }
+  .vbtn.on-dislike { background:#5c1e1e; border-color:#9e2f2f; }
+  .plays { color:#a9a9c4; font-size:12px; min-width:64px; text-align:right; }
+  footer { text-align:center; color:#7d7d99; font-size:13px; padding:0 16px 30px; }
+  footer a { color:#F6C55A; text-decoration:none; }
+  .help { background:#171730; border:1px solid #2c2c52; border-radius:12px; padding:14px 16px; margin-bottom:20px; font-size:14px; color:#c9c9d6; line-height:1.55; }
+  .help b { color:#F6C55A; }
+</style>
+</head>
+<body>
+<header>
+  <div class="onair"><span class="dot"></span>ON AIR · LIVE</div>
+  <h1>GLOBAL<br>SOUND <span class="red">RADIO</span></h1>
+  <div class="tagline">The world radio for music creators — the most loved song always takes #1.</div>
+</header>
+<div class="wrap">
+  <div class="help"><b>How it works:</b> Press play and the station runs non-stop. Every listen counts, and your 👍 / 👎 votes move songs up and down the World Chart below. Want your own music on the station? Creators join through <a href="https://benzicohen1983-web.github.io/" style="color:#F6C55A">WordChef Distribution</a>.</div>
+  <div class="nowbar">
+    <img id="nowCover" src="covers/arena.jpg" alt="">
+    <div style="flex:1;min-width:0">
+      <div class="t" id="nowTitle">Press play</div>
+      <div class="a" id="nowArtist">Global Sound Radio</div>
+      <progress id="prog" value="0" max="100"></progress>
+    </div>
+    <div class="controls">
+      <button class="cbtn small" id="prevBtn" title="Previous">⏮</button>
+      <button class="cbtn" id="playBtn" title="Play / Pause">▶</button>
+      <button class="cbtn small" id="nextBtn" title="Next">⏭</button>
+    </div>
+  </div>
+  <h2>🌍 WORLD CHART</h2>
+  <div id="chart"></div>
+</div>
+<footer>
+  Global Sound Radio · A WordChef Group station · <a href="https://benzicohen1983-web.github.io/">WordChef Distribution</a><br>
+  Music by independent creators from around the world.
+</footer>
+<audio id="player" preload="metadata"></audio>
+<script>
+var TRACKS = [
+ {title:"Kabrna Faja'a (كبرنا فجأة)", artist:"WordChef", country:"Israel", genre:"Arabic Pop", lang:"Arabic", dur:307, file:"audio/kabrna-faja.mp3", cover:"covers/arena.jpg", desc:"The Arabic ballad that opened doors — WordChef's first international curator placement."},
+ {title:"El Leila Elna (الليلة إلنا)", artist:"WordChef", country:"Israel", genre:"Arabic Pop", lang:"Arabic", dur:298, file:"audio/el-leila-elna.mp3", cover:"covers/stage.jpg", desc:"A night that belongs to us — a sweeping Arabic love song."},
+ {title:"Night Tram", artist:"WordChef", country:"Israel", genre:"Electronic", lang:"English", dur:242, file:"audio/night-tram.mp3", cover:"covers/dj.jpg", desc:"A late-night ride through the city — electronic pulse, cinematic mood."},
+ {title:"عليم الله", artist:"WordChef", country:"Israel", genre:"Folk", lang:"Arabic", dur:195, file:"audio/alim-allah.mp3", cover:"covers/guitar.jpg", desc:"A beloved folk classic of the Maghreb, reimagined as a live-soul recording wrapped in a modern remix production."},
+ {title:"Drag the Sky Down", artist:"NOAH KANE", country:"United States", genre:"Rock", lang:"English", dur:206, file:"audio/drag-the-sky-down.mp3", cover:"covers/band.jpg", desc:"The opening anthem of GARAGE TAPES — raw garage rock with a sky-high chorus."},
+ {title:"Sand in My Shoes", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:345, file:"audio/01-sand-in-my-shoes.mp3", cover:"covers/dj.jpg", desc:"Hypnotic minimal house with desert dust in its shoes."},
+ {title:"Neon Minaret", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:343, file:"audio/02-neon-minaret.mp3", cover:"covers/arena.jpg", desc:"A call to the dancefloor, lit in neon."},
+ {title:"Salt and Smoke", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:302, file:"audio/03-salt-and-smoke.mp3", cover:"covers/studio.jpg", desc:"Deep, smoky minimal grooves from the DAMAR sessions."},
+ {title:"Camels on the Highway", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:300, file:"audio/04-camels-on-the-highway.mp3", cover:"covers/dj.jpg", desc:"Ancient caravan rhythms on a modern highway."},
+ {title:"Third Cup of Tea", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:418, file:"audio/05-third-cup-of-tea.mp3", cover:"covers/band.jpg", desc:"Slow-brewed minimalism — the third cup is always the strongest."},
+ {title:"Echoes of the Souk", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:419, file:"audio/06-echoes-of-the-souk.mp3", cover:"covers/arena.jpg", desc:"Market echoes looped into a hypnotic club journey."},
+ {title:"Moon over the Dead Sea", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:300, file:"audio/07-moon-over-the-dead-sea.mp3", cover:"covers/studio.jpg", desc:"Weightless, floating minimal under a desert moon."},
+ {title:"Concrete Garden", artist:"DAMAR", country:"Israel", genre:"Electronic", lang:"Instrumental", dur:303, file:"audio/08-concrete-garden.mp3", cover:"covers/dj.jpg", desc:"Organic machine music — flowers growing through concrete."}
+];
+var store = JSON.parse(localStorage.getItem('gsr') || '{"plays":{},"votes":{}}');
+var order = TRACKS.map(function(_,i){return i;});
+var current = -1, counted = false;
+var player = document.getElementById('player');
+function score(i){ var v = store.votes[i]||0; return (store.plays[i]||0) + (v===1?10:0) + (v===-1?-5:0); }
+function sortOrder(){ order = TRACKS.map(function(_,i){return i;}).sort(function(a,b){ return score(b)-score(a) || a-b; }); }
+function fmt(s){ var m=Math.floor(s/60), r=Math.floor(s%60); return m+':'+(r<10?'0':'')+r; }
+function render(){
+  sortOrder();
+  var el = document.getElementById('chart'); el.innerHTML='';
+  order.forEach(function(ti, rank){
+    var t = TRACKS[ti], v = store.votes[ti]||0, p = store.plays[ti]||0;
+    var d = document.createElement('div'); d.className='track'+(ti===current?' playing':'');
+    d.innerHTML = '<div class="rank">'+(rank+1)+'</div><img src="'+t.cover+'" alt="">'+
+      '<div class="meta"><div class="tt">'+t.title+'</div><div class="aa">'+t.artist+' · '+t.country+' · '+t.genre+' · '+t.lang+'</div><div class="dd">'+t.desc+'</div></div>'+
+      '<div class="votes"><button class="vbtn'+(v===1?' on-like':'')+'" data-vote="1" data-i="'+ti+'">👍</button>'+
+      '<button class="vbtn'+(v===-1?' on-dislike':'')+'" data-vote="-1" data-i="'+ti+'">👎</button></div>'+
+      '<div class="plays">▶ '+p+'<br>'+fmt(t.dur)+'</div>';
+    d.addEventListener('click', function(e){ if(e.target.dataset.vote) return; play(ti); });
+    el.appendChild(d);
+  });
+  el.querySelectorAll('.vbtn').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); var i=+b.dataset.i, val=+b.dataset.vote; store.votes[i] = (store.votes[i]===val)?0:val; save(); render(); }); });
+}
+function save(){ localStorage.setItem('gsr', JSON.stringify(store)); }
+function play(i){
+  current = i; counted = false;
+  var t = TRACKS[i];
+  player.src = t.file; player.play();
+  document.getElementById('nowTitle').textContent = t.title;
+  document.getElementById('nowArtist').textContent = t.artist + ' · ' + t.country;
+  document.getElementById('nowCover').src = t.cover;
+  document.getElementById('playBtn').textContent = '⏸';
+  render();
+}
+function playPos(pos){ var p = order.indexOf(current); var n = order[(p+pos+order.length)%order.length]; play(n); }
+document.getElementById('playBtn').addEventListener('click', function(){
+  if(current<0){ play(order[0]); return; }
+  if(player.paused){ player.play(); this.textContent='⏸'; } else { player.pause(); this.textContent='▶'; }
+});
+document.getElementById('nextBtn').addEventListener('click', function(){ playPos(1); });
+document.getElementById('prevBtn').addEventListener('click', function(){ playPos(-1); });
+player.addEventListener('timeupdate', function(){
+  if(player.duration){ document.getElementById('prog').value = player.currentTime/player.duration*100; }
+  if(!counted && player.currentTime>5 && current>=0){ counted=true; store.plays[current]=(store.plays[current]||0)+1; save(); render(); }
+});
+player.addEventListener('ended', function(){ playPos(1); });
+render();
+</script>
+</body>
+</html>
