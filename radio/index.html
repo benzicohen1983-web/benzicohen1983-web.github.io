@@ -43,6 +43,10 @@
   footer a { color:#F6C55A; text-decoration:none; }
   .help { background:#171730; border:1px solid #2c2c52; border-radius:12px; padding:14px 16px; margin-bottom:20px; font-size:14px; color:#c9c9d6; line-height:1.55; }
   .help b { color:#F6C55A; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .tools input, .tools select { flex:1; min-width:150px; background:#171730; border:1px solid #2c2c52; border-radius:10px; color:#f2f2f7; padding:11px 13px; font-size:15px; }
+  .helpbtn { background:#e0333c; color:#fff; border:none; border-radius:10px; padding:11px 18px; font-size:15px; font-weight:700; cursor:pointer; }
+  .nomatch { color:#a9a9c4; text-align:center; padding:22px 0; font-size:15px; }
 </style>
 </head>
 <body>
@@ -52,7 +56,7 @@
   <div class="tagline">The world radio for music creators — the most loved song always takes #1.</div>
 </header>
 <div class="wrap">
-  <div class="help"><b>How it works:</b> Press play and the station runs non-stop. Every listen counts, and your 👍 / 👎 votes move songs up and down the World Chart below. Want your own music on the station? Creators join through <a href="https://benzicohen1983-web.github.io/" style="color:#F6C55A">WordChef Distribution</a>.</div>
+  <div class="help" id="helpBox"><b>How it works:</b> Press play and the station runs non-stop. Every listen counts, and your 👍 / 👎 votes move songs up and down the World Chart below. Want your own music on the station? Creators join through <a href="https://benzicohen1983-web.github.io/" style="color:#F6C55A">WordChef Distribution</a>.</div>
   <div class="nowbar">
     <img id="nowCover" src="covers/arena.jpg" alt="">
     <div style="flex:1;min-width:0">
@@ -67,6 +71,11 @@
     </div>
   </div>
   <h2>🌍 WORLD CHART</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="🔎 Search a song or artist…">
+    <select id="langF"><option value="">🌐 All languages</option></select>
+    <button class="helpbtn" id="helpBtn">? HELP</button>
+  </div>
   <div id="chart"></div>
 </div>
 <footer>
@@ -77,6 +86,7 @@
 <script>
 var TRACKS = [
  {title:"Kabrna Faja'a (كبرنا فجأة)", artist:"WordChef", country:"Israel", genre:"Arabic Pop", lang:"Arabic", dur:307, file:"audio/kabrna-faja.mp3", cover:"covers/arena.jpg", desc:"The Arabic ballad that opened doors — WordChef's first international curator placement."},
+ {title:"Haram Aşk", artist:"WordChef", country:"Israel", genre:"Turkish Pop", lang:"Turkish", dur:147, file:"audio/haram-ask.mp3", cover:"covers/haram-ask.jpg", desc:"The Turkish heartbreak hit — forbidden love over classical guitar, with a chorus that stays in your head."},
  {title:"El Leila Elna (الليلة إلنا)", artist:"WordChef", country:"Israel", genre:"Arabic Pop", lang:"Arabic", dur:298, file:"audio/el-leila-elna.mp3", cover:"covers/stage.jpg", desc:"A night that belongs to us — a sweeping Arabic love song."},
  {title:"Night Tram", artist:"WordChef", country:"Israel", genre:"Electronic", lang:"English", dur:242, file:"audio/night-tram.mp3", cover:"covers/dj.jpg", desc:"A late-night ride through the city — electronic pulse, cinematic mood."},
  {title:"عليم الله", artist:"WordChef", country:"Israel", genre:"Folk", lang:"Arabic", dur:195, file:"audio/alim-allah.mp3", cover:"covers/guitar.jpg", desc:"A beloved folk classic of the Maghreb, reimagined as a live-soul recording wrapped in a modern remix production."},
@@ -100,8 +110,14 @@ function fmt(s){ var m=Math.floor(s/60), r=Math.floor(s%60); return m+':'+(r<10?
 function render(){
   sortOrder();
   var el = document.getElementById('chart'); el.innerHTML='';
+  var q = (document.getElementById('q').value||'').toLowerCase();
+  var lf = document.getElementById('langF').value;
+  var shown = 0;
   order.forEach(function(ti, rank){
     var t = TRACKS[ti], v = store.votes[ti]||0, p = store.plays[ti]||0;
+    if(lf && t.lang!==lf) return;
+    if(q && (t.title+' '+t.artist+' '+t.genre+' '+t.country+' '+t.lang).toLowerCase().indexOf(q)<0) return;
+    shown++;
     var d = document.createElement('div'); d.className='track'+(ti===current?' playing':'');
     d.innerHTML = '<div class="rank">'+(rank+1)+'</div><img src="'+t.cover+'" alt="">'+
       '<div class="meta"><div class="tt">'+t.title+'</div><div class="aa">'+t.artist+' · '+t.country+' · '+t.genre+' · '+t.lang+'</div><div class="dd">'+t.desc+'</div></div>'+
@@ -111,6 +127,7 @@ function render(){
     d.addEventListener('click', function(e){ if(e.target.dataset.vote) return; play(ti); });
     el.appendChild(d);
   });
+  if(!shown){ var n = document.createElement('div'); n.className='nomatch'; n.textContent='No songs match your search yet — try another word.'; el.appendChild(n); }
   el.querySelectorAll('.vbtn').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); var i=+b.dataset.i, val=+b.dataset.vote; store.votes[i] = (store.votes[i]===val)?0:val; save(); render(); }); });
 }
 function save(){ localStorage.setItem('gsr', JSON.stringify(store)); }
@@ -136,6 +153,20 @@ player.addEventListener('timeupdate', function(){
   if(!counted && player.currentTime>5 && current>=0){ counted=true; store.plays[current]=(store.plays[current]||0)+1; save(); render(); }
 });
 player.addEventListener('ended', function(){ playPos(1); });
+(function(){
+  var langs = [];
+  TRACKS.forEach(function(t){ if(langs.indexOf(t.lang)<0) langs.push(t.lang); });
+  var sel = document.getElementById('langF');
+  langs.forEach(function(l){ var o = document.createElement('option'); o.value=l; o.textContent=l; sel.appendChild(o); });
+  document.getElementById('q').addEventListener('input', render);
+  sel.addEventListener('change', render);
+  document.getElementById('helpBtn').addEventListener('click', function(){
+    var h = document.getElementById('helpBox');
+    h.scrollIntoView({behavior:'smooth', block:'center'});
+    h.style.borderColor = '#F6C55A';
+    setTimeout(function(){ h.style.borderColor = '#2c2c52'; }, 1600);
+  });
+})();
 render();
 </script>
 </body>
