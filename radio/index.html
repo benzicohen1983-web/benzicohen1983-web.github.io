@@ -47,6 +47,8 @@
   .tools input, .tools select { flex:1; min-width:150px; background:#171730; border:1px solid #2c2c52; border-radius:10px; color:#f2f2f7; padding:11px 13px; font-size:15px; }
   .helpbtn { background:#e0333c; color:#fff; border:none; border-radius:10px; padding:11px 18px; font-size:15px; font-weight:700; cursor:pointer; }
   .nomatch { color:#a9a9c4; text-align:center; padding:22px 0; font-size:15px; }
+  .counterbar { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .cpill { background:rgba(246,197,90,.12); border:1px solid #F6C55A; color:#F6C55A; border-radius:22px; padding:7px 16px; font-size:15px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -54,6 +56,10 @@
   <div class="onair"><span class="dot"></span>ON AIR · LIVE</div>
   <h1>GLOBAL<br>SOUND <span class="red">RADIO</span></h1>
   <div class="tagline">The world radio for music creators — the most loved song always takes #1.</div>
+  <div class="counterbar">
+    <span class="cpill">👥 <span id="pcount">…</span> participants worldwide</span>
+    <span class="cpill">▶ <span id="playcount">…</span> total plays</span>
+  </div>
 </header>
 <div class="wrap">
   <div class="help" id="helpBox"><b>How it works:</b> Press play and the station runs non-stop. Every listen counts, and your 👍 / 👎 votes move songs up and down the World Chart below. Want your own music on the station? Creators join through <a href="https://benzicohen1983-web.github.io/" style="color:#F6C55A">WordChef Distribution</a>.</div>
@@ -150,10 +156,21 @@ document.getElementById('nextBtn').addEventListener('click', function(){ playPos
 document.getElementById('prevBtn').addEventListener('click', function(){ playPos(-1); });
 player.addEventListener('timeupdate', function(){
   if(player.duration){ document.getElementById('prog').value = player.currentTime/player.duration*100; }
-  if(!counted && player.currentTime>5 && current>=0){ counted=true; store.plays[current]=(store.plays[current]||0)+1; save(); render(); }
+  if(!counted && player.currentTime>5 && current>=0){ counted=true; store.plays[current]=(store.plays[current]||0)+1; save(); render();
+    fetch('https://abacus.jasoncameron.dev/hit/globalsoundradio-wordchef/plays').then(function(r){return r.json();}).then(function(d){ if(d && typeof d.value==='number') document.getElementById('playcount').textContent = d.value.toLocaleString(); }).catch(function(){});
+  }
 });
 player.addEventListener('ended', function(){ playPos(1); });
 (function(){
+  var firstVisit = !localStorage.getItem('gsrCounted');
+  var pUrl = firstVisit ? 'https://abacus.jasoncameron.dev/hit/globalsoundradio-wordchef/participants' : 'https://abacus.jasoncameron.dev/get/globalsoundradio-wordchef/participants';
+  fetch(pUrl).then(function(r){return r.json();}).then(function(d){
+    if(d && typeof d.value==='number') document.getElementById('pcount').textContent = d.value.toLocaleString();
+    if(firstVisit) localStorage.setItem('gsrCounted','1');
+  }).catch(function(){ document.getElementById('pcount').textContent = '—'; });
+  fetch('https://abacus.jasoncameron.dev/get/globalsoundradio-wordchef/plays').then(function(r){return r.json();}).then(function(d){
+    if(d && typeof d.value==='number') document.getElementById('playcount').textContent = d.value.toLocaleString(); else document.getElementById('playcount').textContent = '0';
+  }).catch(function(){ document.getElementById('playcount').textContent = '—'; });
   var langs = [];
   TRACKS.forEach(function(t){ if(langs.indexOf(t.lang)<0) langs.push(t.lang); });
   var sel = document.getElementById('langF');
