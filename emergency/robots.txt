@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://benzicohen1983-web.github.io/emergency/sitemap.xml
